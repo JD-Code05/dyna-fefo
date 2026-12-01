@@ -226,7 +226,7 @@ const FAQ: [string, string][] = [
   ['Does FreshOps replace our inventory system?', "No. It doesn't track stock movements, orders, or sales. It reads chiller temperatures, works out how much life each batch has left, and tells you which batch to move first."],
   ['Does it change prices or move stock by itself?', 'No. Every dispatch and salvage waits for a supervisor to approve or reject it, and each decision is saved in the change history.'],
   ['How does it know how much life is left?', 'It adds up how warm each batch has been. Warm hours count more than cold ones: every 10 °C above 4 °C makes chicken age about 3 times faster (milk about 2.5, the tomato dish about 2; a Q10 model). On a day of on-and-off warming, it loses about 3.5 days. A lab study of fresh chicken measured 1.5 to 2.25 days, so our model errs on the safe side.'],
-  ['What if a sensor goes offline?', 'Its last reading counts for one hour. After that, FreshOps ages the batch at the normal 4 °C rate instead of guessing, and the batch shows how many hours went unread.'],
+  ['What if a sensor goes offline?', 'Its last reading counts for one hour. After that, FreshOps ages the batch at the normal 4 °C rate instead of guessing.'],
   ['Does it need the internet?', 'No. Everything runs on one laptop and works fully offline.'],
   ['Is this real data?', 'Not yet. The chillers and batches in this demo are simulated, and the shelf-life numbers come from a synthetic dataset built from our research. Results come from calibrated models, not field trials.'],
 ]
