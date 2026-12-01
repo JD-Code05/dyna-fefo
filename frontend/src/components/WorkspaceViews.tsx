@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
+  ChevronRight,
   Clock3,
   Droplets,
   MapPin,
@@ -33,8 +34,7 @@ const errorText = (e: unknown) => (e as { message?: string }).message ?? 'Unable
 const zoneName = (zone: string) => zone.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
 export function ManagerDecisionsCard({ onOpenQueue }: { onOpenQueue: () => void }) {
-  const { recommendations, decide } = useInventory()
-  const [error, setError] = useState('')
+  const { recommendations } = useInventory()
   const top = [...recommendations].sort((a, b) => (a.type === 'SALVAGE' ? -1 : 0) - (b.type === 'SALVAGE' ? -1 : 0)).slice(0, 2)
 
   return (
@@ -54,23 +54,22 @@ export function ManagerDecisionsCard({ onOpenQueue }: { onOpenQueue: () => void 
           const salvage = rec.type === 'SALVAGE'
           const pct = Math.round(Number(rec.rationale.rul_ratio ?? 0) * 100)
           const label = `${salvage ? 'Salvage' : 'Priority dispatch'} · ${pct}% shelf life left`
+          // No approve here: a permanent decision belongs on the decision board, next to its reason.
           return (
-            <div key={rec.id} className="flex items-center gap-2 py-2">
+            <button
+              key={rec.id}
+              type="button"
+              onClick={onOpenQueue}
+              className="flex w-full items-center gap-2 py-2 text-left hover:text-fg"
+              aria-label={`Review ${label} for ${rec.batch_code} on the decision board`}
+            >
               <span className={`font-mono text-xs font-semibold ${salvage ? 'text-danger' : 'text-warn'}`}>{rec.batch_code}</span>
-              <p className="min-w-0 flex-1 truncate text-xs text-fg/80" title={label}>{label}</p>
-              <button
-                type="button"
-                onClick={() => decide(rec.id, 'approve').catch((e) => setError(errorText(e)))}
-                className="grid size-6 place-items-center rounded-md border border-line text-muted hover:border-ok/30 hover:bg-ok/10 hover:text-ok"
-                aria-label={`Approve ${label} for ${rec.batch_code}`}
-              >
-                <Check className="size-3" strokeWidth={2.5} />
-              </button>
-            </div>
+              <span className="min-w-0 flex-1 truncate text-xs text-fg/80" title={label}>{label}</span>
+              <ChevronRight className="size-3.5 shrink-0 text-muted" aria-hidden />
+            </button>
           )
         })}
       </div>
-      {error && <p role="alert" className="mt-1 text-xs font-semibold text-danger">{error}</p>}
     </section>
   )
 }
