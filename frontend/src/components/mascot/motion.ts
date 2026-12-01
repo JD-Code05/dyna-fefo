@@ -20,6 +20,7 @@ export type Gesture = {
   step: number // ms per frame of the opening sequence
   loop?: string[]
   loopStep?: number
+  loops?: number // times through `loop`, then rest; omit to loop forever
   hold?: string
   then?: string[] // played after `thenAfter` ms of holding
   thenAfter?: number
@@ -28,7 +29,7 @@ export type Gesture = {
 
 /** One gesture per stop, right to left: wave, salute, point, cheer, bow. */
 export const STOPS: Gesture[] = [
-  { frames: ['c01', 'c02', 'c03', 'c04'], step: 150, loop: ['c03', 'c04'], loopStep: 450 },
+  { frames: ['c01', 'c02', 'c03', 'c04'], step: 150, loop: ['c03', 'c04'], loopStep: 450, loops: 3 },
   { frames: ['c05', 'c06', 'c07'], step: 120, hold: 'c07' },
   { frames: ['c09', 'c10', 'c11'], step: 120, hold: 'c11' },
   { frames: ['d01', 'd02', 'd03'], step: 110, loop: ['d03', 'd04'], loopStep: 220, hop: true },
@@ -65,7 +66,10 @@ export type FramePick = { id: string; mirror: boolean; fast: boolean }
 function gestureFrame(g: Gesture, since: number): string {
   const seqEnd = g.frames.length * g.step
   if (since < seqEnd) return g.frames[Math.floor(since / g.step)]
-  if (g.loop) return g.loop[Math.floor((since - seqEnd) / (g.loopStep ?? g.step)) % g.loop.length]
+  if (g.loop) {
+    const i = Math.floor((since - seqEnd) / (g.loopStep ?? g.step))
+    if (g.loops === undefined || i < g.loops * g.loop.length) return g.loop[i % g.loop.length]
+  }
   const thenAt = seqEnd + (g.thenAfter ?? Infinity)
   if (g.then && since >= thenAt) return g.then[Math.min(g.then.length - 1, Math.floor((since - thenAt) / 140))]
   return g.hold ?? g.frames[g.frames.length - 1]
@@ -79,7 +83,9 @@ export function pickFrame(s: FrameState): FramePick {
   if (s.turn > 0.2) return { id: LOOK, mirror: right, fast: false }
 
   const g = STOPS[s.stop]
-  const idle = !g.loop && s.sinceArrived > g.frames.length * g.step + IDLE_AFTER_MS
+  // a counted loop rests as soon as it ends; a held gesture rests after IDLE_AFTER_MS; an endless loop never rests
+  const loopMs = g.loop ? (g.loops ?? Infinity) * g.loop.length * (g.loopStep ?? g.step) : IDLE_AFTER_MS
+  const idle = s.sinceArrived > g.frames.length * g.step + loopMs
   if (!idle) return { id: gestureFrame(g, s.sinceArrived), mirror: false, fast: false }
   if (s.mouseX !== null && s.mouseX < 0.38) return { id: LOOK, mirror: false, fast: false }
   if (s.mouseX !== null && s.mouseX > 0.62) return { id: LOOK, mirror: true, fast: false }
