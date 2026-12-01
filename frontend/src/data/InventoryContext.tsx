@@ -121,9 +121,11 @@ function recText(
   if (!r && flagged) return `Flagged by staff · ${flagged.flag_reason === 'spoiled' ? 'looks spoiled' : 'not found'}`
   if (!r) return 'No action needed · within shelf life'
   const pct = Math.round(Number(r.rationale.rul_ratio ?? 0) * 100)
-  return r.type === 'SALVAGE'
-    ? `Salvage: only ${pct}% of shelf life left`
-    : `Priority dispatch: ${pct}% of shelf life left`
+  // The MDP line the batch crossed and the chiller condition, so the supervisor sees why (paper §3.5.3).
+  const line = Math.round(Number((r.rationale.threshold as { value?: number } | undefined)?.value ?? 0) * 100)
+  const why = ` · below the ${line}% line, chiller ${r.rationale.chiller === 'warm' ? 'warm' : 'normal'}`
+  if (r.type !== 'SALVAGE') return `Priority dispatch: ${pct}% of shelf life left${why}`
+  return Number(r.rationale.rul_h ?? 1) <= 0 ? `Salvage: shelf life used up${why}` : `Salvage: only ${pct}% of shelf life left${why}`
 }
 
 const activityFor = (b: Batch): StockRecord['activity'] =>
