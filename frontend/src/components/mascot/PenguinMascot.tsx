@@ -77,12 +77,11 @@ export default function PenguinMascot() {
       if (reduce) el.style.transform = `translate(${xRight}px, ${yBase}px)` // the still penguin follows every re-measure
     }
 
-    // ---- frame swapping: the new frame fades in on the back layer while the old one fades out ----
+    // ---- frame swapping: the back layer gets the new frame and both layers swap at once (no fade) ----
     let front = 0, current = 'p02', mirrored = false
     const show = (id: string, mirror: boolean, fast: boolean) => {
       if (id === current && mirror === mirrored) return
       const next = layers[1 - front]
-      el.style.setProperty('--xf', fast ? '60ms' : '140ms')
       next.firstElementChild?.setAttribute('href', `${SPRITE}#${id}`)
       next.style.transform = mirror ? 'scaleX(-1)' : ''
       next.classList.add('on')
