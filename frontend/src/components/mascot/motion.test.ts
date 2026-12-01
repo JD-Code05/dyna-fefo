@@ -42,6 +42,14 @@ test('at the first stop it starts the wave, then loops c03/c04', () => {
   assert.equal(pickFrame({ ...rest, stop: 0, sinceArrived: 440 }).id, 'c03')
 })
 
+test('the wave goes three times, then rests facing the reader (and still looks toward the mouse)', () => {
+  // opening c01-c04 is 4 x 150 ms = 600 ms, then 3 waves of c03/c04 at 450 ms each = 2700 ms, so it rests from 3300 ms
+  assert.match(pickFrame({ ...rest, stop: 0, sinceArrived: 3200 }).id, /^c0[34]$/)
+  assert.equal(pickFrame({ ...rest, stop: 0, sinceArrived: 3400 }).id, 'p02')
+  assert.equal(pickFrame({ ...rest, stop: 0, sinceArrived: 60000 }).id, 'p02')
+  assert.deepEqual(pickFrame({ ...rest, stop: 0, sinceArrived: 3400, mouseX: 0.1 }), { id: 'a01', mirror: false, fast: false })
+})
+
 test('after a held gesture it idles and looks toward the mouse', () => {
   const idle = { ...rest, stop: 2, sinceArrived: 5000 }
   assert.deepEqual(pickFrame({ ...idle, mouseX: 0.1 }), { id: 'a01', mirror: false, fast: false })
