@@ -82,7 +82,7 @@ export default function PenguinMascot() {
     const show = (id: string, mirror: boolean, fast: boolean) => {
       if (id === current && mirror === mirrored) return
       const next = layers[1 - front]
-      el.style.setProperty('--xf', fast ? '60ms' : '100ms')
+      el.style.setProperty('--xf', fast ? '60ms' : '140ms')
       next.firstElementChild?.setAttribute('href', `${SPRITE}#${id}`)
       next.style.transform = mirror ? 'scaleX(-1)' : ''
       next.classList.add('on')

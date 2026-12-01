@@ -28,7 +28,7 @@ export type Gesture = {
 
 /** One gesture per stop, right to left: wave, salute, point, cheer, bow. */
 export const STOPS: Gesture[] = [
-  { frames: ['c01', 'c02', 'c03', 'c04'], step: 110, loop: ['c03', 'c04'], loopStep: 260 },
+  { frames: ['c01', 'c02', 'c03', 'c04'], step: 150, loop: ['c03', 'c04'], loopStep: 450 },
   { frames: ['c05', 'c06', 'c07'], step: 120, hold: 'c07' },
   { frames: ['c09', 'c10', 'c11'], step: 120, hold: 'c11' },
   { frames: ['d01', 'd02', 'd03'], step: 110, loop: ['d03', 'd04'], loopStep: 220, hop: true },
